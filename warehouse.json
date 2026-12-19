@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "warehouse_id": "WAREHOUSE_01",
+  "width_m": 36,
+  "height_m": 24,
+  "waypoints": [
+    {"id": "WP_WEST_SOUTH", "x_m": 8, "y_m": 7},
+    {"id": "WP_CENTER_SOUTH", "x_m": 18, "y_m": 7},
+    {"id": "WP_EAST_SOUTH", "x_m": 28, "y_m": 7},
+    {"id": "WP_WEST_NORTH", "x_m": 8, "y_m": 17},
+    {"id": "WP_CENTER_NORTH", "x_m": 18, "y_m": 17},
+    {"id": "WP_EAST_NORTH", "x_m": 28, "y_m": 17},
+    {"id": "WP_RECEIVING", "x_m": 3, "y_m": 7},
+    {"id": "WP_STAGING", "x_m": 3, "y_m": 17},
+    {"id": "WP_OUTBOUND", "x_m": 33, "y_m": 7},
+    {"id": "WP_TRUCK_01", "x_m": 33, "y_m": 3},
+    {"id": "WP_PRODUCTION", "x_m": 33, "y_m": 17},
+    {"id": "WP_STORAGE_A", "x_m": 8, "y_m": 21},
+    {"id": "WP_STORAGE_B", "x_m": 18, "y_m": 21},
+    {"id": "WP_STORAGE_C", "x_m": 28, "y_m": 21}
+  ],
+  "locations": [
+    {"id": "DOCK_IN", "name": "Receiving dock", "kind": "loading_dock", "waypoint_id": "WP_RECEIVING"},
+    {"id": "DOCK_OUT", "name": "Outbound dock", "kind": "loading_dock", "waypoint_id": "WP_OUTBOUND"},
+    {"id": "TRUCK_01", "name": "Parked delivery truck", "kind": "delivery_truck", "waypoint_id": "WP_TRUCK_01", "dock_id": "DOCK_OUT"},
+    {"id": "PRODUCTION_01", "name": "Production handoff", "kind": "production", "waypoint_id": "WP_PRODUCTION"},
+    {"id": "STAGING_01", "name": "Staging area", "kind": "staging", "waypoint_id": "WP_STAGING"},
+    {"id": "STORAGE_A", "name": "Storage bay A", "kind": "storage", "waypoint_id": "WP_STORAGE_A"},
+    {"id": "STORAGE_B", "name": "Storage bay B", "kind": "storage", "waypoint_id": "WP_STORAGE_B"},
+    {"id": "STORAGE_C", "name": "Storage bay C", "kind": "storage", "waypoint_id": "WP_STORAGE_C"}
+  ],
+  "lanes": [
+    {"id": "LANE_SOUTH_WEST", "start": "WP_WEST_SOUTH", "end": "WP_CENTER_SOUTH", "is_open": true},
+    {"id": "LANE_SOUTH_EAST", "start": "WP_CENTER_SOUTH", "end": "WP_EAST_SOUTH", "is_open": true},
+    {"id": "LANE_NORTH_WEST", "start": "WP_WEST_NORTH", "end": "WP_CENTER_NORTH", "is_open": true},
+    {"id": "LANE_NORTH_EAST", "start": "WP_CENTER_NORTH", "end": "WP_EAST_NORTH", "is_open": true},
+    {"id": "LANE_WEST_CONNECTOR", "start": "WP_WEST_SOUTH", "end": "WP_WEST_NORTH", "is_open": true},
+    {"id": "LANE_CENTER_CONNECTOR", "start": "WP_CENTER_SOUTH", "end": "WP_CENTER_NORTH", "is_open": false},
+    {"id": "LANE_EAST_CONNECTOR", "start": "WP_EAST_SOUTH", "end": "WP_EAST_NORTH", "is_open": true},
+    {"id": "LANE_RECEIVING", "start": "WP_RECEIVING", "end": "WP_WEST_SOUTH", "is_open": true},
+    {"id": "LANE_STAGING", "start": "WP_STAGING", "end": "WP_WEST_NORTH", "is_open": true},
+    {"id": "LANE_OUTBOUND", "start": "WP_OUTBOUND", "end": "WP_EAST_SOUTH", "is_open": true},
+    {"id": "LANE_TRUCK", "start": "WP_TRUCK_01", "end": "WP_OUTBOUND", "is_open": true},
+    {"id": "LANE_PRODUCTION", "start": "WP_PRODUCTION", "end": "WP_EAST_NORTH", "is_open": true},
+    {"id": "LANE_STORAGE_A", "start": "WP_STORAGE_A", "end": "WP_WEST_NORTH", "is_open": true},
+    {"id": "LANE_STORAGE_B", "start": "WP_STORAGE_B", "end": "WP_CENTER_NORTH", "is_open": true},
+    {"id": "LANE_STORAGE_C", "start": "WP_STORAGE_C", "end": "WP_EAST_NORTH", "is_open": true}
+  ],
+  "restricted_zones": [
+    {"id": "ZONE_CENTER", "name": "Restricted center crossing", "min_x_m": 16, "min_y_m": 10, "max_x_m": 20, "max_y_m": 14}
+  ]
+}
