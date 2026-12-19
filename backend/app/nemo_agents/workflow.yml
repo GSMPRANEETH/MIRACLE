@@ -1,0 +1,15 @@
+functions:
+  parse:
+    _type: miracle_parse
+  validate:
+    _type: miracle_validate
+  allocate:
+    _type: miracle_allocate
+  optimize:
+    _type: miracle_optimize
+  monitor:
+    _type: miracle_monitor
+  simulate:
+    _type: miracle_simulate
+workflow:
+  _type: miracle_fleet_workflow

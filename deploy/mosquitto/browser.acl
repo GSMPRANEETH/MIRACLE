@@ -1,0 +1,5 @@
+topic read fleet/events
+topic read fleet/positions
+topic read cv/detections
+topic read ml/forecasts
+topic read ros/bridge

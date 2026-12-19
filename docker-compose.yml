@@ -1,0 +1,103 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fleet}
+      POSTGRES_USER: ${POSTGRES_USER:-miracle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-miracle}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.23
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
+      - "127.0.0.1:${MQTT_WS_PORT:-9001}:9001"
+    volumes:
+      - ./deploy/mosquitto:/mosquitto/config:ro
+      - mqtt_data:/mosquitto/data
+    healthcheck:
+      test: [CMD, mosquitto_pub, -h, localhost, -t, health/miracle, -n]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://miracle:miracle@postgres:5432/fleet}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-latest}
+      SOLVER: ${SOLVER:-ortools}
+      SIM: ${SIM:-canvas}
+      DEMO_MODE: ${DEMO_MODE:-0}
+      API_KEY: ${API_KEY:-}
+      MQTT_BROKER: ${MQTT_BROKER:-mosquitto:1883}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: [CMD, python, -c, 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8000/health", timeout=3).close()']
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 18
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_MQTT_URL: ${VITE_MQTT_URL:-}
+        VITE_OMNIVERSE_URL: ${VITE_OMNIVERSE_URL:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1/health']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
+
+  rosbridge:
+    build:
+      context: .
+      dockerfile: deploy/ros/Dockerfile
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      MQTT_BROKER: ${MQTT_BROKER:-mosquitto:1883}
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      ROS_LOCALHOST_ONLY: "1"
+      ROS_NAMESPACE: ${ROS_NAMESPACE:-/miracle_sim}
+    ports:
+      - "127.0.0.1:${ROSBRIDGE_PORT:-9090}:9090"
+    healthcheck:
+      test: [CMD, python3, -c, 'import socket; socket.create_connection(("127.0.0.1", 9090), timeout=2).close()']
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 8
+    init: true
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  mqtt_data:
