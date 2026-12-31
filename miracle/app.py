@@ -48,6 +48,14 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         clock = asyncio.create_task(tick())
+        print(
+            "\n"
+            "MIRACLE – Intelligent Warehouse Fleet Management\n"
+            "Application startup status: READY\n"
+            "Fleet optimization and dynamic routing system: active\n"
+            "Review dashboard: http://127.0.0.1:8000\n",
+            flush=True,
+        )
         try:
             yield
         finally:
